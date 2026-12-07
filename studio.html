@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ASCII Studio</title>
+  <style>
+    :root { color-scheme: dark; --bg:#090b12; --panel:#111622; --panel2:#161d2b; --line:#30394d; --text:#f1f2f5; --muted:#a1acbd; --accent:#ee755a; --accent2:#ffa972; }
+    * { box-sizing:border-box; }
+    body { margin:0; min-height:100vh; background:radial-gradient(circle at 75% 5%, #282037 0, transparent 34%),radial-gradient(circle at 5% 85%, #1c2733 0, transparent 30%),var(--bg); color:var(--text); font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; }
+    button,select,input { font:inherit; }
+    button,a { -webkit-tap-highlight-color:transparent; }
+    .wrap { max-width:1480px; padding:32px clamp(18px,4vw,56px) 48px; margin:auto; }
+    header { display:flex; justify-content:space-between; align-items:center; gap:20px; margin-bottom:34px; }
+    .brand { display:flex; align-items:center; gap:13px; font-size:17px; font-weight:800; letter-spacing:.11em; }
+    .mark { display:grid; place-items:center; width:42px; height:42px; border-radius:11px; border:1px solid #965c61; background:#30212a; color:#ffb38f; font-family:monospace; font-size:23px; box-shadow:0 0 28px #9c494432; }
+    .badge { border:1px solid #4d3e4e; color:#e7a692; padding:8px 12px; border-radius:99px; font-size:12px; letter-spacing:.08em; text-transform:uppercase; }
+    h1 { max-width:780px; margin:0 0 12px; font-size:clamp(38px,5vw,68px); letter-spacing:-.055em; line-height:1.04; }
+    .intro { max-width:750px; color:var(--muted); font-size:17px; line-height:1.6; margin:0 0 34px; }
+    .accent { color:var(--accent2); }
+    main { display:grid; grid-template-columns:minmax(330px,.88fr) minmax(480px,1.12fr); gap:22px; align-items:start; }
+    .panel { background:linear-gradient(145deg,#171d2aee,#101520f4); border:1px solid var(--line); border-radius:22px; box-shadow:0 24px 80px #0006; overflow:hidden; }
+    .panel .inner { padding:26px; }
+    .panel-head { display:flex; align-items:center; gap:10px; margin-bottom:19px; }
+    .step { width:25px; height:25px; display:grid; place-items:center; background:#493039; color:#ffc1a5; border-radius:7px; font:700 12px ui-monospace,monospace; }
+    h2 { margin:0; font-size:17px; letter-spacing:-.01em; }
+    .drop { position:relative; display:flex; align-items:center; justify-content:center; flex-direction:column; min-height:210px; border:1px dashed #677086; border-radius:15px; background:linear-gradient(135deg,#1d2230,#191b27); text-align:center; cursor:pointer; transition:background .2s,border-color .2s; overflow:hidden; }
+    .drop:hover,.drop.over { border-color:var(--accent2); background:#282333; }
+    .drop strong { display:block; font-size:18px; margin:6px 0; }
+    .drop small { color:var(--muted); max-width:240px; line-height:1.5; }
+    .drop-icon { font-size:32px; color:var(--accent2); line-height:1; }
+    .source-thumb { width:100%; max-height:260px; object-fit:contain; display:none; background:#090c13; }
+    .drop.has-file { min-height:0; }
+    .drop.has-file .drop-copy { padding:14px; }
+    .drop.has-file .source-thumb { display:block; }
+    .file-name { color:#c3cbd8; font-size:12px; margin:11px 2px 0; min-height:20px; overflow-wrap:anywhere; }
+    .fields { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-top:19px; }
+    .field.wide { grid-column:1/-1; }
+    label.caption { display:block; color:#cbd3df; font-size:12px; font-weight:700; letter-spacing:.07em; text-transform:uppercase; margin-bottom:8px; }
+    input[type=text],select { width:100%; height:44px; padding:0 12px; border-radius:10px; border:1px solid #495165; background:#0d121d; color:var(--text); outline:none; }
+    input[type=text]:focus,select:focus { border-color:#ff9d7f; box-shadow:0 0 0 3px #e9794d23; }
+    input[type=range] { accent-color:var(--accent); width:100%; margin:10px 0 0; }
+    .range-head { display:flex; justify-content:space-between; }
+    .range-value { color:var(--accent2); font:700 12px ui-monospace,monospace; }
+    .primary { display:inline-flex; justify-content:center; align-items:center; gap:9px; width:100%; min-height:52px; border:0; border-radius:11px; background:linear-gradient(100deg,#df6552,#f59b65); color:#1b1114; font-weight:800; cursor:pointer; transition:transform .15s,filter .15s; }
+    .primary:hover { transform:translateY(-1px); filter:brightness(1.08); }
+    .primary:disabled { cursor:wait; opacity:.62; transform:none; }
+    .action-area { margin-top:22px; }
+    .status { min-height:23px; margin:12px 1px 0; color:var(--muted); font-size:13px; }
+    .status.error { color:#ff958f; }
+    .preview-frame { position:relative; width:100%; aspect-ratio:16/10; background:#030508; display:grid; place-items:center; overflow:hidden; }
+    .preview-frame::after { content:""; position:absolute; inset:0; box-shadow:inset 0 0 55px #0009; pointer-events:none; }
+    .preview-frame img { width:100%; height:100%; object-fit:contain; image-rendering:auto; }
+    .preview-label { position:absolute; top:15px; left:16px; padding:7px 10px; border:1px solid #ffffff38; background:#090b13c7; border-radius:7px; font:700 11px ui-monospace,monospace; color:#e7e6eb; z-index:1; letter-spacing:.06em; }
+    .preview-meta { margin:0 0 20px; font-size:14px; line-height:1.5; color:var(--muted); }
+    .button-row { display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px; }
+    .secondary { display:grid; place-items:center; min-height:44px; padding:10px; border-radius:10px; border:1px solid #596275; background:#1d2533; color:#e8edf4; font-size:13px; font-weight:700; text-decoration:none; cursor:pointer; text-align:center; }
+    .secondary:hover { background:#2b3445; }
+    .secondary.disabled { opacity:.4; pointer-events:none; }
+    .tiny { color:#8490a2; font-size:12px; line-height:1.55; margin:17px 0 0; }
+    .credit { margin-top:30px; color:#727e91; font:11px ui-monospace,monospace; letter-spacing:.07em; text-transform:uppercase; }
+    @media(max-width:1000px){ main { grid-template-columns:1fr; } .wrap { max-width:760px; } }
+    @media(max-width:540px){ .wrap { padding:20px 14px 32px; } header { margin-bottom:26px; } .badge { display:none; } .panel .inner { padding:18px; } .fields { gap:12px; } .button-row { grid-template-columns:1fr; } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header><div class="brand"><span class="mark">@</span><span>ASCII STUDIO</span></div><div class="badge">Photo → moving text</div></header>
+    <h1>Make your photo <span class="accent">come alive</span> in ASCII.</h1>
+    <p class="intro">Drop in a photo, choose the look, and create a looping animation made from thousands of colored characters. Preview it here or play it fullscreen.</p>
+    <main>
+      <section class="panel">
+        <div class="inner">
+          <div class="panel-head"><span class="step">01</span><h2>Your photo &amp; settings</h2></div>
+          <div class="drop" id="drop" role="button" tabindex="0" aria-label="Choose a photo">
+            <img id="sourceThumb" class="source-thumb" alt="Selected photo">
+            <div class="drop-copy"><div class="drop-icon">⇧</div><strong>Choose or drop a photo</strong><small>PNG, JPG, WebP, BMP or TIFF • up to 25 MB</small></div>
+          </div>
+          <input id="photoInput" type="file" accept="image/*,.bmp,.tif,.tiff" hidden>
+          <div class="file-name" id="fileName">No photo selected. The preview shows the included demo.</div>
+          <div class="fields">
+            <div class="field wide"><label class="caption" for="title">Caption</label><input id="title" type="text" maxlength="64" value="MY ASCII ART" placeholder="Your project or character name"></div>
+            <div class="field"><label class="caption" for="mode">Image treatment</label><select id="mode"><option value="auto">Auto detect</option><option value="photo">Whole photo</option><option value="cutout">Dark background / cutout</option></select></div>
+            <div class="field"><label class="caption" for="palette">Particle glow</label><select id="palette"><option value="ember">Embers</option><option value="violet">Violet</option><option value="ice">Ice blue</option><option value="gold">Gold</option></select></div>
+            <div class="field wide"><div class="range-head"><label class="caption" for="zoom">Artwork width</label><span class="range-value" id="zoomValue">1.00×</span></div><input id="zoom" type="range" min="0.75" max="1.6" step="0.05" value="1"></div>
+            <div class="field"><label class="caption" for="seconds">Loop length</label><select id="seconds"><option value="3">3 seconds</option><option value="4" selected>4 seconds</option><option value="6">6 seconds</option><option value="8">8 seconds</option></select></div>
+            <div class="field"><label class="caption" for="gifWidth">GIF size</label><select id="gifWidth"><option value="640">640 × 400</option><option value="960" selected>960 × 600</option><option value="1280">1280 × 800</option></select></div>
+          </div>
+          <div class="action-area"><button class="primary" id="generate">✦ &nbsp;Generate animation</button><div class="status" id="status" role="status">Ready when you are.</div></div>
+        </div>
+      </section>
+      <section class="panel">
+        <div class="preview-frame"><span class="preview-label" id="previewLabel">DEMO PREVIEW</span><img id="preview" src="/api/demo" alt="Animated ASCII preview"></div>
+        <div class="inner">
+          <div class="panel-head"><span class="step">02</span><h2>Your animated result</h2></div>
+          <p class="preview-meta" id="previewMeta">Your animation will appear here after you choose a photo and press Generate. The GIF loops automatically.</p>
+          <div class="button-row"><button class="secondary disabled" id="playLive" disabled>Play fullscreen</button><a class="secondary disabled" id="downloadGif" href="#">Download GIF</a><a class="secondary disabled" id="downloadPng" href="#">Download PNG</a></div>
+          <p class="tiny">Fullscreen playback is live and runs until you press Esc. The PNG captures one frame; the GIF keeps the wind and particles moving.</p>
+        </div>
+      </section>
+    </main>
+    <div class="credit">Local application · Your photo stays on this computer</div>
+  </div>
+  <script>
+    const $ = id => document.getElementById(id);
+    let selectedFile = null, uploadedId = null, lastResult = null, objectUrl = null;
+    const drop = $('drop'), input = $('photoInput'), status = $('status');
+    const setStatus = (text, error=false) => { status.textContent = text; status.classList.toggle('error', error); };
+    function chooseFile(file) {
+      if (!file) return;
+      if (file.size > 25 * 1024 * 1024) { setStatus('This photo is over 25 MB. Choose a smaller file.', true); return; }
+      selectedFile = file; uploadedId = null; lastResult = null;
+      if (objectUrl) URL.revokeObjectURL(objectUrl);
+      objectUrl = URL.createObjectURL(file);
+      $('sourceThumb').src = objectUrl;
+      drop.classList.add('has-file');
+      $('fileName').textContent = file.name;
+      $('previewMeta').textContent = 'Photo ready. Press Generate animation to see it in ASCII.';
+      $('previewLabel').textContent = 'DEMO PREVIEW';
+      for (const id of ['playLive','downloadGif','downloadPng']) { $(id).classList.add('disabled'); if ($(id).tagName === 'BUTTON') $(id).disabled = true; }
+      setStatus('Photo selected. Ready to generate.');
+    }
+    drop.addEventListener('click', () => input.click());
+    drop.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); input.click(); } });
+    input.addEventListener('change', () => chooseFile(input.files[0]));
+    drop.addEventListener('dragover', e => { e.preventDefault(); drop.classList.add('over'); });
+    drop.addEventListener('dragleave', () => drop.classList.remove('over'));
+    drop.addEventListener('drop', e => { e.preventDefault(); drop.classList.remove('over'); chooseFile(e.dataTransfer.files[0]); });
+    $('zoom').addEventListener('input', () => $('zoomValue').textContent = Number($('zoom').value).toFixed(2) + '×');
+    function options() { return {photo_id:uploadedId,title:$('title').value,mode:$('mode').value,palette:$('palette').value,zoom:Number($('zoom').value),seconds:Number($('seconds').value),gif_width:Number($('gifWidth').value)}; }
+    async function readJson(response) {
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || 'Something went wrong.');
+      return data;
+    }
+    async function ensureUploaded() {
+      if (uploadedId) return;
+      setStatus('Uploading photo locally…');
+      const response = await fetch('/api/upload', {method:'POST',headers:{'X-Photo-Name':selectedFile.name},body:selectedFile});
+      uploadedId = (await readJson(response)).photo_id;
+    }
+    $('generate').addEventListener('click', async () => {
+      if (!selectedFile) { setStatus('Choose a photo first.', true); return; }
+      const button = $('generate'); button.disabled = true; button.textContent = 'Rendering…';
+      try {
+        await ensureUploaded();
+        setStatus('Building colored characters and animating particles…');
+        const response = await fetch('/api/render', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(options())});
+        lastResult = await readJson(response);
+        $('preview').src = lastResult.gif + '?v=' + Date.now();
+        $('previewLabel').textContent = 'YOUR ANIMATION';
+        $('previewMeta').textContent = `${$('seconds').value}-second looping GIF · ${$('gifWidth').value} px wide · ${selectedFile.name}`;
+        $('downloadGif').href = lastResult.gif + '?download=1';
+        $('downloadPng').href = lastResult.png + '?download=1';
+        for (const id of ['playLive','downloadGif','downloadPng']) { $(id).classList.remove('disabled'); if ($(id).tagName === 'BUTTON') $(id).disabled = false; }
+        setStatus('Done. Play it fullscreen or download your files.');
+      } catch (error) { setStatus(error.message, true); }
+      finally { button.disabled = false; button.innerHTML = '✦ &nbsp;Generate animation'; }
+    });
+    $('playLive').addEventListener('click', async () => {
+      if (!uploadedId) return;
+      try {
+        setStatus('Opening live fullscreen animation…');
+        await readJson(await fetch('/api/live', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(options())}));
+        setStatus('Fullscreen playback started. Press Esc to return here.');
+      } catch (error) { setStatus(error.message, true); }
+    });
+  </script>
+</body>
+</html>
